@@ -3,13 +3,21 @@ if (!token) location.replace('/');
 const auth = {'Authorization': 'Bearer ' + token};
 const money = (c) => '$' + (c / 100).toFixed(2);
 
+// Every cart request gets a sequence number; a response older than the last one rendered is
+// dropped. Without this, the initial GET /api/cart could land after a fast "Add" and reset the
+// badge to 0 (a real race the cross-browser CI caught).
+let cartSeq = 0;
+let renderedSeq = 0;
+
 async function api(path, opts = {}) {
   const res = await fetch(path, {...opts, headers: {...auth, 'Content-Type': 'application/json', ...(opts.headers || {})}});
   if (res.status === 401) { localStorage.removeItem('token'); location.replace('/'); }
   return res;
 }
 
-function renderCart(cart) {
+function renderCart(cart, seq) {
+  if (seq < renderedSeq) return;
+  renderedSeq = seq;
   const list = document.getElementById('cart-items');
   list.innerHTML = '';
   let count = 0;
@@ -29,7 +37,10 @@ function renderCart(cart) {
   document.querySelector('[data-testid=cart-total]').textContent = money(cart.totalCents);
 }
 
-async function loadCart() { renderCart(await (await api('/api/cart')).json()); }
+async function loadCart() {
+  const seq = ++cartSeq;
+  renderCart(await (await api('/api/cart')).json(), seq);
+}
 
 async function init() {
   const products = await (await fetch('/api/products')).json();
@@ -41,11 +52,12 @@ async function init() {
     card.querySelector('h3').textContent = p.name;
     card.querySelector('button').addEventListener('click', async () => {
       const err = document.getElementById('cart-error');
+      const seq = ++cartSeq;
       const res = await api('/api/cart', {method: 'POST', body: JSON.stringify({productId: p.id, qty: 1})});
       const body = await res.json();
       if (!res.ok) { err.textContent = body.error; err.hidden = false; return; }
       err.hidden = true;
-      renderCart(body);
+      renderCart(body, seq);
     });
     box.appendChild(card);
   }

@@ -24,8 +24,9 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Compile
-        run: mvn -B -q test-compile
+      - name: Resolve dependencies and compile (retries ride out Maven Central hiccups)
+        run: |
+          for i in 1 2 3; do mvn -B -q test-compile && exit 0; echo "attempt $i failed, retrying"; sleep 15; done; exit 1
       - name: Install ${{ matrix.browser }}
         run: mvn -B -q exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps ${{ matrix.browser }}"
       - name: Run UI + API tests
