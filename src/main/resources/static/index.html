@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Demo Shop - Sign in</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<main class="card">
+  <h1>Demo Shop</h1>
+  <form id="login-form">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password">
+    <button id="login" type="submit">Sign in</button>
+    <p id="error" role="alert" hidden></p>
+  </form>
+</main>
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('error');
+  err.hidden = true;
+  const res = await fetch('/api/login', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({username: username.value, password: password.value})
+  });
+  const body = await res.json();
+  if (!res.ok) { err.textContent = body.error; err.hidden = false; return; }
+  localStorage.setItem('token', body.token);
+  location.href = '/shop.html';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Demo Shop - Products</title><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header>
+  <h1>Products</h1>
+  <span>Cart: <strong data-testid="cart-count">0</strong></span>
+  <button id="logout">Sign out</button>
+</header>
+<section id="products" aria-label="products"></section>
+<section aria-label="cart">
+  <h2>Your cart</h2>
+  <ul id="cart-items"></ul>
+  <p>Total: <strong data-testid="cart-total">$0.00</strong></p>
+  <p id="cart-error" role="alert" hidden></p>
+</section>
+<script src="/shop.js"></script>
+</body>
+</html>

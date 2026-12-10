@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["items", "totalCents"],
+  "additionalProperties": false,
+  "properties": {
+    "totalCents": {"type": "integer", "minimum": 0},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["productId", "name", "qty", "lineTotalCents"],
+        "additionalProperties": false,
+        "properties": {
+          "productId": {"type": "integer"},
+          "name": {"type": "string"},
+          "qty": {"type": "integer", "minimum": 1, "maximum": 10},
+          "lineTotalCents": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

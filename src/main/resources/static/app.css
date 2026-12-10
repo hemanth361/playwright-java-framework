@@ -1,0 +1,7 @@
+body { font-family: system-ui, sans-serif; margin: 2rem; }
+.card { max-width: 320px; display: grid; gap: .5rem; }
+form { display: grid; gap: .4rem; }
+header { display: flex; gap: 1rem; align-items: center; }
+#products { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+article { border: 1px solid #ccc; border-radius: 8px; padding: .75rem; }
+[role=alert] { color: #b00020; }
