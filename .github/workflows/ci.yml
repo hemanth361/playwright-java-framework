@@ -12,7 +12,7 @@ permissions:
 jobs:
   test:
     name: ${{ matrix.browser }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.49 WebKit deps target 24.04
     strategy:
       fail-fast: false
       matrix:
