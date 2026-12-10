@@ -31,8 +31,16 @@ public class LoginPage {
     }
 
     public ShopPage loginAsStandardUser() {
-        loginAs("standard_user", "secret_pass");
-        page.waitForURL("**/shop.html");
+        username.fill("standard_user");
+        password.fill("secret_pass");
+        // Wait on the login API, then poll the URL: steadier on WebKit than waiting for a load event.
+        com.microsoft.playwright.Response res =
+                page.waitForResponse(r -> r.url().endsWith("/api/login"), submit::click);
+        if (res.status() != 200) {
+            throw new AssertionError("login API returned " + res.status());
+        }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page)
+                .hasURL(java.util.regex.Pattern.compile(".*/shop\\.html$"));
         return new ShopPage(page);
     }
 }
